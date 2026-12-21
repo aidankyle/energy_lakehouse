@@ -1,0 +1,763 @@
+{
+  "datasets": [
+    {
+      "name": "fb5fb247",
+      "displayName": "City Average Energy Consumption Rankings",
+      "queryLines": [
+        "SELECT\r\n",
+        "    City,\r\n",
+        "    AVG(avg_consumption_kWh) AS avg_consumption_kWh\r\n",
+        "FROM workspace.gold.vw_location_consumption\r\n",
+        "GROUP BY City\r\n",
+        "ORDER BY avg_consumption_kWh DESC;"
+      ]
+    },
+    {
+      "name": "327a6531",
+      "displayName": "Total Electricity Consumption",
+      "queryLines": [
+        "SELECT\r\n",
+        "    ROUND(SUM(f.consumption), 2) AS total_electricity_kWh\r\n",
+        "FROM workspace.gold.fct_energy_consumption f\r\n",
+        "JOIN workspace.gold.dim_meter m\r\n",
+        "    ON f.meter_id = m.meter_id\r\n",
+        "WHERE m.meter_type = 'electricity';"
+      ]
+    },
+    {
+      "name": "707038f9",
+      "displayName": "Total Water Consumption",
+      "queryLines": [
+        "SELECT\r\n",
+        "    ROUND(SUM(consumption), 2) AS total_water_m3\r\n",
+        "FROM workspace.gold.fct_energy_consumption\r\n",
+        "WHERE unit = 'm3';"
+      ]
+    },
+    {
+      "name": "39dba7bf",
+      "displayName": "Total Gas Consumption",
+      "queryLines": [
+        "SELECT\r\n",
+        "    ROUND(SUM(f.consumption), 2) AS total_gas_kWh\r\n",
+        "FROM workspace.gold.fct_energy_consumption f\r\n",
+        "JOIN workspace.gold.dim_meter m\r\n",
+        "    ON f.meter_id = m.meter_id\r\n",
+        "WHERE m.meter_type = 'gas';"
+      ]
+    },
+    {
+      "name": "26f76398",
+      "displayName": "Total Buildings Monitored",
+      "queryLines": [
+        "SELECT\r\n",
+        "    COUNT(DISTINCT building_name) AS total_buildings\r\n",
+        "FROM workspace.gold.dim_meter;"
+      ]
+    },
+    {
+      "name": "80c54d17",
+      "displayName": "Electricity Consumption by City",
+      "queryLines": [
+        "SELECT\r\n",
+        "    m.city,\r\n",
+        "    ROUND(SUM(f.consumption), 2) AS total_electricity_kWh\r\n",
+        "FROM workspace.gold.fct_energy_consumption f\r\n",
+        "JOIN workspace.gold.dim_meter m\r\n",
+        "    ON f.meter_id = m.meter_id\r\n",
+        "WHERE m.meter_type = 'electricity'\r\n",
+        "GROUP BY m.city\r\n",
+        "ORDER BY total_electricity_kWh DESC;"
+      ]
+    },
+    {
+      "name": "4433cd75",
+      "displayName": "Water Consumption by City",
+      "queryLines": [
+        "SELECT\r\n",
+        "    m.city,\r\n",
+        "    ROUND(SUM(f.consumption), 2) AS total_water_m3\r\n",
+        "FROM workspace.gold.fct_energy_consumption f\r\n",
+        "JOIN workspace.gold.dim_meter m\r\n",
+        "    ON f.meter_id = m.meter_id\r\n",
+        "WHERE m.meter_type = 'water'\r\n",
+        "GROUP BY m.city\r\n",
+        "ORDER BY total_water_m3 DESC;"
+      ]
+    },
+    {
+      "name": "a398fdc6",
+      "displayName": "Buildings and Consumption",
+      "queryLines": [
+        "SELECT\r\n",
+        "    m.building_name AS Building,\r\n",
+        "    m.city AS City,\r\n",
+        "\r\n",
+        "    ROUND(SUM(CASE\r\n",
+        "        WHEN f.unit = 'm3'\r\n",
+        "        THEN f.consumption ELSE 0\r\n",
+        "    END), 2) AS Water_m3,\r\n",
+        "\r\n",
+        "    ROUND(SUM(CASE\r\n",
+        "        WHEN f.unit = 'kWh'\r\n",
+        "        THEN f.consumption ELSE 0\r\n",
+        "    END), 2) AS Energy_kWh\r\n",
+        "\r\n",
+        "FROM workspace.gold.fct_energy_consumption f\r\n",
+        "\r\n",
+        "JOIN workspace.gold.dim_meter m\r\n",
+        "    ON f.meter_id = m.meter_id\r\n",
+        "\r\n",
+        "GROUP BY\r\n",
+        "    m.building_name,\r\n",
+        "    m.city\r\n",
+        "\r\n",
+        "ORDER BY\r\n",
+        "    m.building_name ASC;"
+      ]
+    },
+    {
+      "name": "8360ef2c",
+      "displayName": "Monthly Electricity Consumption",
+      "queryLines": [
+        "SELECT\r\n",
+        "    DATE_TRUNC('MONTH', f.reading_date) AS month,\r\n",
+        "    ROUND(SUM(f.consumption), 2) AS total_electricity_kWh\r\n",
+        "FROM workspace.gold.fct_energy_consumption f\r\n",
+        "JOIN workspace.gold.dim_meter m\r\n",
+        "    ON f.meter_id = m.meter_id\r\n",
+        "WHERE m.meter_type = 'electricity'\r\n",
+        "GROUP BY DATE_TRUNC('MONTH', f.reading_date)\r\n",
+        "ORDER BY month;"
+      ]
+    },
+    {
+      "name": "01bb09f2",
+      "displayName": "Monthly Water Consumption",
+      "queryLines": [
+        "SELECT\r\n",
+        "    DATE_TRUNC('MONTH', reading_date) AS month,\r\n",
+        "    ROUND(SUM(consumption), 2) AS total_water_m3\r\n",
+        "FROM workspace.gold.fct_energy_consumption\r\n",
+        "WHERE unit = 'm3'\r\n",
+        "GROUP BY DATE_TRUNC('MONTH', reading_date)\r\n",
+        "ORDER BY month;"
+      ]
+    },
+    {
+      "name": "cfb5e503",
+      "displayName": "Daily Electricity Consumption",
+      "queryLines": [
+        "SELECT\r\n",
+        "    f.reading_date,\r\n",
+        "    ROUND(SUM(f.consumption), 2) AS total_electricity_kWh\r\n",
+        "FROM workspace.gold.fct_energy_consumption f\r\n",
+        "JOIN workspace.gold.dim_meter m\r\n",
+        "    ON f.meter_id = m.meter_id\r\n",
+        "WHERE m.meter_type = 'electricity'\r\n",
+        "GROUP BY f.reading_date\r\n",
+        "ORDER BY f.reading_date;"
+      ]
+    },
+    {
+      "name": "cea2246f",
+      "displayName": "Daily Water Consumption",
+      "queryLines": [
+        "SELECT\r\n",
+        "    reading_date,\r\n",
+        "    ROUND(SUM(consumption), 2) AS total_water_m3\r\n",
+        "FROM workspace.gold.fct_energy_consumption\r\n",
+        "WHERE unit = 'm3'\r\n",
+        "GROUP BY reading_date\r\n",
+        "ORDER BY reading_date;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "2fe6400a",
+      "displayName": "Summary",
+      "layout": [
+        {
+          "widget": {
+            "name": "total-electricity-consumption",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "327a6531",
+                  "fields": [
+                    {
+                      "name": "sum(total_electricity_kWh)",
+                      "expression": "SUM(`total_electricity_kWh`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Total Electricity Consumption (kWh)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_electricity_kWh)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "63d8a908",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39dba7bf",
+                  "fields": [
+                    {
+                      "name": "sum(total_gas_kWh)",
+                      "expression": "SUM(`total_gas_kWh`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\">Total Gas Consumption</span>\n\n<span style=\"text-align:center;display:block\">(kWh)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_gas_kWh)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "7b4a5397",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "707038f9",
+                  "fields": [
+                    {
+                      "name": "sum(total_water_m3)",
+                      "expression": "SUM(`total_water_m3`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Total Water Consumption </span>\n\n<span style=\"text-align:center;display:block;\">(m3)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_water_m3)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "75736272",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "26f76398",
+                  "fields": [
+                    {
+                      "name": "sum(total_buildings)",
+                      "expression": "SUM(`total_buildings`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\">Total Buildings Monitored</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_buildings)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total-electricity-by-city",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "80c54d17",
+                  "fields": [
+                    {
+                      "name": "sum(total_electricity_kWh)",
+                      "expression": "SUM(`total_electricity_kWh`)"
+                    },
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Electricity by City (kwH)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_electricity_kWh)",
+                  "axis": {
+                    "hideLabels": true,
+                    "title": "Electricity Consumed"
+                  },
+                  "displayName": "Total Electricity",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "city",
+                  "axis": {
+                    "hideLabels": false
+                  },
+                  "displayName": "City",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "f053f95b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "4433cd75",
+                  "fields": [
+                    {
+                      "name": "sum(total_water_m3)",
+                      "expression": "SUM(`total_water_m3`)"
+                    },
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Water Consumption by City (m3)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_water_m3)",
+                  "axis": {
+                    "hideLabels": true,
+                    "title": "Water consumed"
+                  },
+                  "displayName": "Total Electricity",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "city",
+                  "axis": {
+                    "hideLabels": false
+                  },
+                  "displayName": "City",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "99b6c125",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfb5e503",
+                  "fields": [
+                    {
+                      "name": "daily(reading_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `reading_date`)"
+                    },
+                    {
+                      "name": "sum(total_electricity_kWh)",
+                      "expression": "SUM(`total_electricity_kWh`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(reading_date)",
+                  "displayName": "Reading Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_electricity_kWh)",
+                  "displayName": "Total Electricity (kwH)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": []
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "6ab046e1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cea2246f",
+                  "fields": [
+                    {
+                      "name": "daily(reading_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `reading_date`)"
+                    },
+                    {
+                      "name": "sum(total_water_m3)",
+                      "expression": "SUM(`total_water_m3`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(reading_date)",
+                  "displayName": "Reading Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_water_m3)",
+                  "displayName": "Total Water (m3)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "aaef6a60",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a398fdc6",
+                  "fields": [
+                    {
+                      "name": "Building",
+                      "expression": "`Building`"
+                    },
+                    {
+                      "name": "City",
+                      "expression": "`City`"
+                    },
+                    {
+                      "name": "Energy_kWh",
+                      "expression": "`Energy_kWh`"
+                    },
+                    {
+                      "name": "Water_m3",
+                      "expression": "`Water_m3`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`Building`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "Building",
+                    "displayName": "Building"
+                  },
+                  {
+                    "fieldName": "City",
+                    "displayName": "City"
+                  },
+                  {
+                    "fieldName": "Energy_kWh",
+                    "contentAlignment": "left",
+                    "displayName": "Energy consumed (kwH)"
+                  },
+                  {
+                    "fieldName": "Water_m3",
+                    "contentAlignment": "left",
+                    "displayName": "Water consumed (m3)"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 0
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "c4158e72",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "meter-type",
+            "queries": [
+              {
+                "name": "dashboards/01f1fc3d9dc01986ac99e438817c99ac/datasets/01f1fc42293b1a42ad74ca1afd5339a1_meter_type",
+                "query": {
+                  "datasetName": "a398fdc6",
+                  "fields": [
+                    {
+                      "name": "meter_type",
+                      "expression": "`meter_type`"
+                    },
+                    {
+                      "name": "meter_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Meter Type",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "meter_type",
+                    "queryName": "dashboards/01f1fc3d9dc01986ac99e438817c99ac/datasets/01f1fc42293b1a42ad74ca1afd5339a1_meter_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
